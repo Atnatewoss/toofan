@@ -213,11 +213,11 @@ _(If you built it from source and moved it globally, run `sudo rm /usr/local/bin
 **Windows (PowerShell install):**
 
 ```powershell
-Remove-Item "$env:LOCALAPPDATA\toofan" -Recurse -Force
+Remove-Item "$env:USERPROFILE\.local\bin\toofan.exe" -Force
 Remove-Item "$env:APPDATA\toofan" -Recurse -Force
 ```
 
-You can also remove `%LOCALAPPDATA%\toofan\bin` from your user PATH.
+You can also remove `%USERPROFILE%\.local\bin` from your user PATH.
 
 </details>
 

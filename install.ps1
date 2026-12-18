@@ -1,7 +1,8 @@
 $ErrorActionPreference = 'Stop'
 
 $Repo = "vyrx-dev/toofan"
-$InstallDir = Join-Path $env:LOCALAPPDATA "toofan\bin"
+$InstallDir = Join-Path $env:USERPROFILE ".local\bin"
+$LegacyBin = Join-Path $env:LOCALAPPDATA "toofan\bin"
 
 function Get-Arch {
     $arch = $null
@@ -67,12 +68,17 @@ New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 Copy-Item -Force $exe (Join-Path $InstallDir "toofan.exe")
 Write-Host "Installed to $(Join-Path $InstallDir 'toofan.exe')"
 
+$legacyExe = Join-Path $LegacyBin "toofan.exe"
+if (Test-Path $legacyExe) {
+    Remove-Item -Force $legacyExe
+}
+
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 if (-not $userPath) { $userPath = '' }
-$pathParts = $userPath -split ';' | Where-Object { $_ -ne '' }
+$pathParts = @($userPath -split ';' | Where-Object { $_ -ne '' -and $_ -ne $LegacyBin })
 if ($pathParts -notcontains $InstallDir) {
-    $newPath = if ($userPath.TrimEnd(';')) { $userPath.TrimEnd(';') + ';' + $InstallDir } else { $InstallDir }
-    [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
+    $pathParts += $InstallDir
+    [Environment]::SetEnvironmentVariable('Path', ($pathParts -join ';'), 'User')
     $env:Path = $env:Path.TrimEnd(';') + ';' + $InstallDir
     Write-Host "Added $InstallDir to your user PATH. Restart your terminal for other sessions to pick it up."
 }
