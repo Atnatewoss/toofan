@@ -1,19 +1,25 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 
 $Repo = "vyrx-dev/toofan"
 $InstallDir = Join-Path $env:LOCALAPPDATA "toofan\bin"
 
 function Get-Arch {
-    $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLower()
+    $arch = $null
+    try {
+        $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLower()
+    } catch {
+        $arch = $env:PROCESSOR_ARCHITECTURE.ToLower()
+    }
     switch ($arch) {
         'x64'   { return 'amd64' }
+        'amd64' { return 'amd64' }
         'arm64' { return 'arm64' }
         default { throw "Unsupported architecture: $arch" }
     }
 }
 
 function Get-LatestVersion {
-    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ 'User-Agent' = 'toofan-installer' }
+    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ 'User-Agent' = 'toofan-installer' } -UseBasicParsing
     $tag = $release.tag_name
     if (-not $tag) { throw "Could not determine latest release tag." }
     return $tag.TrimStart('v')
